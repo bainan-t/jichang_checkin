@@ -11,7 +11,7 @@ SCKEY = os.environ.get('SCKEY')
 
 MAX_RETRIES = 3  
 
-def solve_captcha():
+def solve_captcha(max_retries=3):
         """使用 GeekedTest 求解 GeeTest V4 验证码（纯 Python，无需浏览器），支持重试"""
         for attempt in range(1, MAX_RETRIES + 1):
                 try:
