@@ -10,52 +10,28 @@ config = os.environ.get('CONFIG')
 SCKEY = os.environ.get('SCKEY')
 
 
-def sign(order,user,pwd):
-        session = requests.session()
-        global url,SCKEY
-        header = {
+def sign(order, user, pwd):
+    session = requests.session()
+    header = {
         'origin': url,
-        'user-agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/109.0.0.0 Safari/537.36'
-        }
-        try:
-                print(f'===账号{order}进行登录...===')
-                print(f'账号：{user}')
+        'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
+                      '(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
+    }
+    try:
+        print(f'===账号{order}进行登录...===')
+        data = {'email': user, 'passwd': pwd}
+        res = session.post(url=login_url, headers=header, data=data).text
+        print(res)
+        response = json.loads(res)
 
-                # 求解 GeeTest V4 验证码
-                captcha = solve_captcha()
-                if captcha is None:
-                        print('验证码求解失败，跳过此账号')
-                        return
+        if response.get('ret') != 1:
+            print(f'登录失败: {response.get("msg")}')
+            push('机场签到失败', f'登录失败：{response.get("msg")}')
+            return
 
-                data = {
-                'email': user,
-                'passwd': pwd,
-                'captcha_result[lot_number]': captcha['lot_number'],
-                'captcha_result[captcha_output]': captcha['captcha_output'],
-                'captcha_result[pass_token]': captcha['pass_token'],
-                'captcha_result[gen_time]': captcha['gen_time'],
-                }
-
-                res = session.post(url=login_url,headers=header,data=data).text
-                print(res)
-                response = json.loads(res)
-                print(response['msg'])
-
-                if response.get('ret') != 1:
-                        print(f'登录失败: {response["msg"]}')
-                        content = f'登录失败: {response["msg"]}'
-                        if SCKEY != '':
-                                push_url = 'https://sctapi.ftqq.com/{}.send?title=机场签到&desp={}'.format(SCKEY, content)
-                                requests.post(url=push_url)
-                                print('推送成功')
-                        return
-
-                # 进行签到
-                res2 = session.post(url=check_url,headers=header).text
-                print(res2)
-                result = json.loads(res2)
-                print(result['msg'])
-                content = result['msg']
+        res2 = session.post(url=check_url, headers=header).text
+        result = json.loads(res2)
+        print(result)
                 # 进行推送
                 if SCKEY != '':
                         push_url = 'https://sctapi.ftqq.com/{}.send?title=机场签到&desp={}'.format(SCKEY, content)
