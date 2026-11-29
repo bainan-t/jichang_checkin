@@ -9,7 +9,7 @@ config = os.environ.get('CONFIG')
 # server酱
 SCKEY = os.environ.get('SCKEY')
 
-
+MAX_RETRIES = 3  
 
 def solve_captcha():
         """使用 GeekedTest 求解 GeeTest V4 验证码（纯 Python，无需浏览器），支持重试"""
